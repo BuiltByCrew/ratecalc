@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Freelance Rate Calculator — Know Your Worth</title>
+  <meta name="description" content="Calculate your true minimum billable rate as a freelancer. Factor in income goals, overhead, taxes, and unbillable time to stop undercharging.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://ratecalc.builtbycrew.online/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Freelance Rate Calculator — Know Your Worth">
+  <meta property="og:description" content="Calculate your true minimum billable rate as a freelancer. Factor in income goals, overhead, taxes, and unbillable time to stop undercharging.">
+  <meta property="og:url" content="https://ratecalc.builtbycrew.online/">
+  <meta property="og:site_name" content="BuiltByCrew">
+  <meta property="og:image" content="https://builtbycrew.online/og-default.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Freelance Rate Calculator">
+  <meta name="twitter:description" content="Stop undercharging. Calculate your true minimum billable hourly rate in seconds.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23F5ECD7'/><text x='50%25' y='52%25' dominant-baseline='central' text-anchor='middle' font-size='18' font-family='monospace' font-weight='bold' fill='%233B2F2F'>$</text></svg>">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Lato:wght@400;700&display=swap');
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #F5ECD7;
+      --sticky: #E8C97A;
+      --brown: #3B2F2F;
+      --red: #C0392B;
+      --shadow-warm: rgba(59, 47, 47, 0.15);
+      --tape: rgba(255, 255, 220, 0.7);
+      --font-mono: 'Courier Prime', 'Courier New', monospace;
+      --font-body: 'Lato', 'Segoe UI', sans-serif;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-body);
+      color: var(--brown);
+      background-color: var(--bg);
+      background-image:
+        url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      min-height: 100vh;
+      line-height: 1.6;
+      position: relative;
+    }
+
+    /* Coffee ring watermark */
+    body::after {
+      content: '';
+      position: fixed;
+      top: 60px;
+      right: -40px;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, transparent 55%, rgba(139, 90, 43, 0.06) 58%, rgba(139, 90, 43, 0.1) 62%, rgba(139, 90, 43, 0.04) 66%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 2rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 2px dashed rgba(59, 47, 47, 0.2);
+    }
+
+    header h1 {
+      font-family: var(--font-mono);
+      font-size: clamp(1.5rem, 5vw, 2.2rem);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 0.4rem;
+    }
+
+    header h1 span {
+      color: var(--red);
+    }
+
+    header p {
+      font-size: 1rem;
+      opacity: 0.8;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* Inputs section */
+    .inputs-section {
+      background: rgba(255, 255, 255, 0.35);
+      border: 1px solid rgba(59, 47, 47, 0.12);
+      border-radius: 6px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      box-shadow: 2px 3px 8px var(--shadow-warm);
+      position: relative;
+    }
+
+    .inputs-section h2 {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid rgba(59, 47, 47, 0.15);
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    @media (min-width: 520px) {
+      .input-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .field label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .field label small {
+      font-weight: 400;
+      opacity: 0.65;
+      display: block;
+      font-size: 0.78rem;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap .prefix,
+    .input-wrap .suffix {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      color: var(--brown);
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .input-wrap .prefix { left: 12px; }
+    .input-wrap .suffix { right: 12px; }
+
+    .field input[type="number"] {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      color: var(--brown);
+      background: rgba(255, 255, 255, 0.6);
+      border: 1.5px solid rgba(59, 47, 47, 0.2);
+      border-radius: 4px;
+      padding: 0.6rem 0.75rem;
+      min-height: 44px;
+      transition: border-color 0.2s;
+    }
+
+    .field input[type="number"]:focus {
+      outline: none;
+      border-color: var(--red);
+      box-shadow: 0 0 0 2px rgba(192, 57, 43, 0.15);
+    }
+
+    .field input.has-prefix { padding-left: 1.8rem; }
+    .field input.has-suffix { padding-right: 2rem; }
+
+    /* Hide number spinners */
+    .field input[type="number"]::-webkit-inner-spin-button,
+    .field input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .field input[type="number"] { -moz-appearance: textfield; }
+
+    .reset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 1.2rem;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--brown);
+      background: transparent;
+      border: 1.5px solid rgba(59, 47, 47, 0.25);
+      border-radius: 4px;
+      padding: 0.45rem 1rem;
+      cursor: pointer;
+      min-height: 44px;
+      min-width: 44px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .reset-btn:hover,
+    .reset-btn:focus-visible {
+      background: rgba(59, 47, 47, 0.06);
+      border-color: var(--brown);
+    }
+
+    /* Corkboard / sticky note output */
+    .outputs-section {
+      margin-bottom: 2rem;
+    }
+
+    .outputs-section h2 {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .corkboard {
+      background:
+        linear-gradient(135deg, rgba(160, 120, 70, 0.08) 0%, rgba(160, 120, 70, 0.02) 100%),
+        #D2A96A;
+      background-image:
+        url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23c)' opacity='0.08'/%3E%3C/svg%3E");
+      border: 3px solid #A07846;
+      border-radius: 6px;
+      padding: 1.5rem 1rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.2rem;
+      box-shadow: inset 0 2px 8px rgba(59, 47, 47, 0.15), 3px 4px 12px var(--shadow-warm);
+    }
+
+    @media (min-width: 520px) {
+      .corkboard {
+        grid-template-columns: 1fr 1fr;
+        padding: 1.8rem 1.5rem;
+      }
+    }
+
+    .sticky {
+      background: var(--sticky);
+      background-image: linear-gradient(180deg, rgba(255,255,255,0.15) 0%, transparent 40%);
+      padding: 1.2rem 1rem 1rem;
+      border-radius: 2px;
+      position: relative;
+      box-shadow: 2px 3px 8px rgba(59, 47, 47, 0.25);
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .sticky:nth-child(1) { transform: rotate(-1.2deg); }
+    .sticky:nth-child(2) { transform: rotate(0.8deg); }
+    .sticky:nth-child(3) { transform: rotate(1.5deg); }
+    .sticky:nth-child(4) { transform: rotate(-0.6deg); }
+
+    /* Tape strip at top */
+    .sticky::before {
+      content: '';
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 18px;
+      background: var(--tape);
+      border: 1px solid rgba(59, 47, 47, 0.08);
+      border-radius: 1px;
+      opacity: 0.85;
+    }
+
+    .sticky-label {
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.65;
+      margin-bottom: 0.3rem;
+    }
+
+    .sticky-value {
+      font-family: var(--font-mono);
+      font-size: clamp(1.6rem, 5vw, 2rem);
+      font-weight: 700;
+      color: var(--red);
+      line-height: 1.2;
+    }
+
+    .sticky-sub {
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      opacity: 0.6;
+      margin-top: 0.2rem;
+    }
+
+    /* Breakdown section */
+    .breakdown-card {
+      background: rgba(255, 255, 255, 0.35);
+      border: 1px solid rgba(59, 47, 47, 0.12);
+      border-radius: 6px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      box-shadow: 2px 3px 8px var(--shadow-warm);
+    }
+
+    .breakdown-card h2 {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .bar-container {
+      width: 100%;
+      height: 48px;
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      margin-bottom: 1rem;
+      border: 1.5px solid rgba(59, 47, 47, 0.15);
+    }
+
+    .bar-segment {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #fff;
+      transition: width 0.4s ease;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .bar-segment.take-home { background: #5B8C5A; }
+    .bar-segment.taxes     { background: var(--red); }
+    .bar-segment.overhead  { background: #7D6B57; }
+    .bar-segment.unbillable { background: #8E7CC3; }
+
+    .legend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+    }
+
+    @media (min-width: 520px) {
+      .legend {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.45rem;
+      font-size: 0.82rem;
+    }
+
+    .legend-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 2px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .legend-dot.take-home { background: #5B8C5A; }
+    .legend-dot.taxes     { background: var(--red); }
+    .legend-dot.overhead  { background: #7D6B57; }
+    .legend-dot.unbillable { background: #8E7CC3; }
+
+    .legend-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .legend-text strong {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+
+    .legend-text span {
+      font-size: 0.72rem;
+      opacity: 0.7;
+    }
+
+    /* Ad slot */
+    #ad-slot {
+      margin-bottom: 1.5rem;
+      border: 1px dashed rgba(59, 47, 47, 0.12);
+      border-radius: 4px;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      font-size: 0.82rem;
+      opacity: 0.7;
+      border-top: 1px dashed rgba(59, 47, 47, 0.2);
+    }
+
+    footer a {
+      color: var(--brown);
+      text-decoration: underline;
+      text-decoration-style: dotted;
+    }
+
+    footer a:hover {
+      color: var(--red);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Freelance Rate <span>Sanity Check</span></h1>
+      <p>Stop undercharging. Know the true minimum you must bill to hit your income goals.</p>
+    </header>
+
+    <section class="inputs-section" aria-label="Rate calculation inputs">
+      <h2>Your Numbers</h2>
+      <div class="input-grid">
+        <div class="field">
+          <label for="income">Desired take-home income <small>Annual, after taxes</small></label>
+          <div class="input-wrap">
+            <span class="prefix">$</span>
+            <input type="number" id="income" class="has-prefix" min="0" step="1000" value="60000" aria-label="Desired annual take-home income in dollars">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="hours">Hours worked per week <small>Billable + admin combined</small></label>
+          <div class="input-wrap">
+            <input type="number" id="hours" min="1" max="168" step="1" value="40" aria-label="Total hours worked per week">
+            <span class="suffix">h</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="billable">Billable hours % <small>% of time that is actually billable</small></label>
+          <div class="input-wrap">
+            <input type="number" id="billable" class="has-suffix" min="1" max="100" step="1" value="70" aria-label="Percentage of hours that are billable">
+            <span class="suffix">%</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="weeksoff">Weeks off per year <small>Vacation + holidays</small></label>
+          <div class="input-wrap">
+            <input type="number" id="weeksoff" min="0" max="51" step="1" value="4" aria-label="Number of weeks off per year">
+            <span class="suffix">wk</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="overhead">Annual overhead <small>Software, gear, insurance, etc.</small></label>
+          <div class="input-wrap">
+            <span class="prefix">$</span>
+            <input type="number" id="overhead" class="has-prefix" min="0" step="500" value="5000" aria-label="Annual overhead costs in dollars">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="taxrate">Tax rate % <small>Self-employment + income tax</small></label>
+          <div class="input-wrap">
+            <input type="number" id="taxrate" class="has-suffix" min="0" max="80" step="1" value="30" aria-label="Estimated total tax rate percentage">
+            <span class="suffix">%</span>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="reset-btn" id="reset-btn" aria-label="Reset all inputs to defaults">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 2v4.5H6"/><path d="M2.3 10.5a6 6 0 1 0 .6-5.8L1.5 6.5"/></svg>
+        Reset to defaults
+      </button>
+    </section>
+
+    <section class="outputs-section" aria-label="Calculated rates">
+      <h2>Your Minimum Rates</h2>
+      <div class="corkboard" role="list">
+        <div class="sticky" role="listitem">
+          <div class="sticky-label">Hourly rate</div>
+          <div class="sticky-value" id="out-hourly">$0</div>
+          <div class="sticky-sub">the floor per billed hour</div>
+        </div>
+        <div class="sticky" role="listitem">
+          <div class="sticky-label">Day rate (8h)</div>
+          <div class="sticky-value" id="out-daily">$0</div>
+          <div class="sticky-sub">full-day engagement</div>
+        </div>
+        <div class="sticky" role="listitem">
+          <div class="sticky-label">Week rate</div>
+          <div class="sticky-value" id="out-weekly">$0</div>
+          <div class="sticky-sub">5-day working week</div>
+        </div>
+        <div class="sticky" role="listitem">
+          <div class="sticky-label">Monthly minimum</div>
+          <div class="sticky-value" id="out-monthly">$0</div>
+          <div class="sticky-sub">4-week engagement</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="breakdown-card" aria-label="Per-hour cost breakdown">
+      <h2>Where Each Billed Dollar Goes</h2>
+      <div class="bar-container" role="img" aria-label="Stacked bar showing cost breakdown per billed hour">
+        <div class="bar-segment take-home" id="bar-takehome"></div>
+        <div class="bar-segment taxes" id="bar-taxes"></div>
+        <div class="bar-segment overhead" id="bar-overhead"></div>
+        <div class="bar-segment unbillable" id="bar-unbillable"></div>
+      </div>
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-dot take-home"></div>
+          <div class="legend-text">
+            <strong id="leg-takehome">$0</strong>
+            <span>Take-home</span>
+          </div>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot taxes"></div>
+          <div class="legend-text">
+            <strong id="leg-taxes">$0</strong>
+            <span>Taxes</span>
+          </div>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot overhead"></div>
+          <div class="legend-text">
+            <strong id="leg-overhead">$0</strong>
+            <span>Overhead</span>
+          </div>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot unbillable"></div>
+          <div class="legend-text">
+            <strong id="leg-unbillable">$0</strong>
+            <span>Unbillable hours cost <em>(baked into rate)</em></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="ad-slot" aria-label="Advertisement" style="min-height:90px; text-align:center;">
+      <!-- Ad code will be inserted here -->
+    </div>
+
+    <footer>
+      <span>Built by <a href="https://builtbycrew.online/" target="_blank" rel="noopener">BuiltByCrew</a> — a new app every day</span>
+      &nbsp;&middot;&nbsp;
+      <a href="https://buymeacoffee.com/builtbycrew" target="_blank" rel="noopener">&#9749; Buy me a coffee</a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "appfactory_ratecalc_state";
+
+      const DEFAULTS = {
+        income: 60000,
+        hours: 40,
+        billable: 70,
+        weeksoff: 4,
+        overhead: 5000,
+        taxrate: 30,
+      };
+
+      const IDS = Object.keys(DEFAULTS);
+
+      const els = Object.fromEntries(
+        IDS.map((id) => [id, document.getElementById(id)])
+      );
+
+      const out = {
+        hourly: document.getElementById("out-hourly"),
+        daily: document.getElementById("out-daily"),
+        weekly: document.getElementById("out-weekly"),
+        monthly: document.getElementById("out-monthly"),
+      };
+
+      const bars = {
+        takehome: document.getElementById("bar-takehome"),
+        taxes: document.getElementById("bar-taxes"),
+        overhead: document.getElementById("bar-overhead"),
+        unbillable: document.getElementById("bar-unbillable"),
+      };
+
+      const legs = {
+        takehome: document.getElementById("leg-takehome"),
+        taxes: document.getElementById("leg-taxes"),
+        overhead: document.getElementById("leg-overhead"),
+        unbillable: document.getElementById("leg-unbillable"),
+      };
+
+      function getValues() {
+        const v = {};
+        for (const id of IDS) {
+          const raw = parseFloat(els[id].value);
+          v[id] = Number.isFinite(raw) ? raw : DEFAULTS[id];
+        }
+        return v;
+      }
+
+      function formatCurrency(n) {
+        if (!Number.isFinite(n) || n < 0) return "$0";
+        if (n >= 1000) {
+          return "$" + Math.round(n).toLocaleString("en-US");
+        }
+        return "$" + n.toFixed(2);
+      }
+
+      function calculate() {
+        const v = getValues();
+
+        const workingWeeks = Math.max(52 - v.weeksoff, 1);
+        const totalHoursPerYear = v.hours * workingWeeks;
+        const billableFraction = Math.max(v.billable, 1) / 100;
+        const billableHoursPerYear = totalHoursPerYear * billableFraction;
+        const taxFraction = Math.min(Math.max(v.taxrate, 0), 100) / 100;
+
+        // Gross needed = (take-home + overhead) / (1 - taxRate)
+        const grossNeeded = (v.income + v.overhead) / Math.max(1 - taxFraction, 0.01);
+        const hourlyRate = billableHoursPerYear > 0 ? grossNeeded / billableHoursPerYear : 0;
+
+        const dailyRate = hourlyRate * 8;
+        const weeklyRate = dailyRate * 5;
+        const monthlyRate = weeklyRate * 4;
+
+        out.hourly.textContent = formatCurrency(hourlyRate);
+        out.daily.textContent = formatCurrency(dailyRate);
+        out.weekly.textContent = formatCurrency(weeklyRate);
+        out.monthly.textContent = formatCurrency(monthlyRate);
+
+        // Breakdown per billed dollar
+        // Each billed dollar = 1.00
+        // taxSlice = taxFraction of each dollar
+        // After tax we have (1 - taxFraction)
+        // Overhead per billed hour = overhead / billableHoursPerYear
+        // Unbillable cost per billed hour = cost of unbillable time
+        //   unbillable hours = totalHoursPerYear * (1 - billableFraction)
+        //   each unbillable hour "costs" the freelancer hourlyRate in opportunity
+        //   but simpler: the overhead of unbillable time is baked into the rate
+        //   Let's show it as proportional slices of each billed dollar:
+
+        if (hourlyRate > 0) {
+          // Correct 3-way decomposition of each billed dollar:
+          // takeHomePer + taxesPer + overheadPer = hourlyRate (they sum exactly)
+          const totalPer = hourlyRate;
+          const takeHomePer = v.income / billableHoursPerYear;
+          const taxesPer = grossNeeded * taxFraction / billableHoursPerYear;
+          const overheadPer = v.overhead / billableHoursPerYear;
+          const takeHomeSlice = takeHomePer / totalPer;
+          const taxesSlice = taxesPer / totalPer;
+          const overheadSlice = overheadPer / totalPer;
+
+          // Unbillable time: the % of working hours that aren't billed.
+          // This is already baked into the rate (smaller denominator = higher rate).
+          // We show it in the legend as an informational figure, not a bar segment.
+          const unbillableSlice = 1 - billableFraction; // fraction of hours lost to admin
+
+          const slices = {
+            takehome: takeHomeSlice,
+            taxes: taxesSlice,
+            overhead: overheadSlice,
+            unbillable: 0, // no bar segment — shown in legend only
+          };
+
+          const perHourValues = {
+            takehome: takeHomePer,
+            taxes: taxesPer,
+            overhead: overheadPer,
+            unbillable: totalPer * unbillableSlice, // cost of unbillable hours per billed hour
+          };
+
+          for (const key of Object.keys(bars)) {
+            const pct = (slices[key] * 100).toFixed(1);
+            bars[key].style.width = pct + "%";
+            bars[key].textContent = parseFloat(pct) > 8 ? Math.round(slices[key] * 100) + "%" : "";
+            legs[key].textContent = formatCurrency(perHourValues[key]);
+          }
+        } else {
+          for (const key of Object.keys(bars)) {
+            bars[key].style.width = "25%";
+            bars[key].textContent = "";
+            legs[key].textContent = "$0";
+          }
+        }
+
+        saveState();
+      }
+
+      function saveState() {
+        try {
+          const state = {};
+          for (const id of IDS) {
+            state[id] = els[id].value;
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // Storage full or unavailable — silently ignore
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const state = JSON.parse(raw);
+          if (state && typeof state === "object") {
+            for (const id of IDS) {
+              if (state[id] !== undefined && state[id] !== null) {
+                els[id].value = state[id];
+              }
+            }
+          }
+        } catch {
+          // Corrupt data — ignore
+        }
+      }
+
+      function resetDefaults() {
+        for (const id of IDS) {
+          els[id].value = DEFAULTS[id];
+        }
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch {
+          // Ignore
+        }
+        calculate();
+      }
+
+      // Wire up events
+      for (const id of IDS) {
+        els[id].addEventListener("input", calculate);
+      }
+
+      document.getElementById("reset-btn").addEventListener("click", resetDefaults);
+
+      // Init
+      loadState();
+      calculate();
+    })();
+  </script>
+</body>
+</html>
